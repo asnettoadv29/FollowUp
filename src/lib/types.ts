@@ -67,6 +67,7 @@ export const CATEGORIAS_MATERIAL = [
   'Esquadrias',
   'Louças e metais',
   'Mão de obra',
+  'Empreiteiro',
   'Ferramentas e equipamentos',
   'Frete',
   'Outros',
