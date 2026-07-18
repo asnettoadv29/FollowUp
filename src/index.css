@@ -1,0 +1,61 @@
+@import "tailwindcss";
+
+@theme {
+  --color-brand-50: #f2f6f3;
+  --color-brand-100: #dfe9e2;
+  --color-brand-200: #b9d0c0;
+  --color-brand-300: #8cb098;
+  --color-brand-400: #5c8a6c;
+  --color-brand-500: #3d6d4e;
+  --color-brand-600: #2b543a;
+  --color-brand-700: #1e3a2f;
+  --color-brand-800: #182f26;
+  --color-brand-900: #13241d;
+
+  --color-accent-400: #e3bb70;
+  --color-accent-500: #d4a34f;
+  --color-accent-600: #b5883c;
+
+  --color-sand-50: #f9f8f5;
+  --color-sand-100: #f5f3ee;
+  --color-sand-200: #ece8de;
+
+  --font-sans: 'Inter', system-ui, 'Segoe UI', Roboto, sans-serif;
+}
+
+:root {
+  color-scheme: light;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  overscroll-behavior-y: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  background: var(--color-sand-100);
+  color: var(--color-brand-900);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+#root {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+input, select, textarea, button {
+  font-family: inherit;
+}
+
+/* Avoid iOS zoom-on-focus by keeping form fields at 16px+ */
+input, select, textarea {
+  font-size: 16px;
+}
+
+::-webkit-scrollbar {
+  display: none;
+}
