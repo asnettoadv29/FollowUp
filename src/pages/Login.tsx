@@ -4,20 +4,40 @@ import { Button } from '../components/ui/Button';
 import { FieldWrapper, Input } from '../components/ui/Input';
 import { isSupabaseConfigured } from '../lib/supabase';
 
+type Mode = 'entrar' | 'cadastrar' | 'recuperar';
+
 export function Login() {
-  const { signInWithPassword, signUp } = useAuth();
-  const [mode, setMode] = useState<'entrar' | 'cadastrar'>('entrar');
+  const { signInWithPassword, signUp, sendPasswordReset } = useAuth();
+  const [mode, setMode] = useState<Mode>('entrar');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
+  const changeMode = (newMode: Mode) => {
+    setMode(newMode);
+    setError(null);
+    setInfo(null);
+  };
+
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setError(null);
     setInfo(null);
     setLoading(true);
+
+    if (mode === 'recuperar') {
+      const result = await sendPasswordReset(email);
+      setLoading(false);
+      if (result.error) {
+        setError(result.error);
+      } else {
+        setInfo('Enviamos um link para redefinir sua senha. Verifique seu e-mail (e a caixa de spam).');
+      }
+      return;
+    }
+
     const result =
       mode === 'entrar' ? await signInWithPassword(email, password) : await signUp(email, password);
     setLoading(false);
@@ -47,6 +67,12 @@ export function Login() {
         )}
 
         <form onSubmit={handleSubmit} className="space-y-4 rounded-3xl bg-white p-6 shadow-lg">
+          {mode === 'recuperar' && (
+            <p className="text-sm text-brand-500">
+              Informe seu e-mail e enviaremos um link para você criar uma nova senha.
+            </p>
+          )}
+
           <FieldWrapper label="E-mail" htmlFor="email" required>
             <Input
               id="email"
@@ -58,37 +84,62 @@ export function Login() {
               placeholder="voce@exemplo.com"
             />
           </FieldWrapper>
-          <FieldWrapper label="Senha" htmlFor="password" required>
-            <Input
-              id="password"
-              type="password"
-              autoComplete={mode === 'entrar' ? 'current-password' : 'new-password'}
-              required
-              minLength={6}
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="••••••••"
-            />
-          </FieldWrapper>
+
+          {mode !== 'recuperar' && (
+            <FieldWrapper label="Senha" htmlFor="password" required>
+              <Input
+                id="password"
+                type="password"
+                autoComplete={mode === 'entrar' ? 'current-password' : 'new-password'}
+                required
+                minLength={6}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="••••••••"
+              />
+            </FieldWrapper>
+          )}
+
+          {mode === 'entrar' && (
+            <button
+              type="button"
+              onClick={() => changeMode('recuperar')}
+              className="-mt-2 block text-right text-sm text-brand-500"
+            >
+              Esqueci minha senha
+            </button>
+          )}
 
           {error && <p className="text-sm text-red-600">{error}</p>}
           {info && <p className="text-sm text-brand-600">{info}</p>}
 
           <Button type="submit" fullWidth disabled={loading}>
-            {loading ? 'Aguarde…' : mode === 'entrar' ? 'Entrar' : 'Criar conta'}
+            {loading
+              ? 'Aguarde…'
+              : mode === 'entrar'
+                ? 'Entrar'
+                : mode === 'cadastrar'
+                  ? 'Criar conta'
+                  : 'Enviar link de recuperação'}
           </Button>
 
-          <button
-            type="button"
-            onClick={() => {
-              setMode(mode === 'entrar' ? 'cadastrar' : 'entrar');
-              setError(null);
-              setInfo(null);
-            }}
-            className="w-full text-center text-sm text-brand-500"
-          >
-            {mode === 'entrar' ? 'Não tem conta? Cadastre-se' : 'Já tem conta? Entrar'}
-          </button>
+          {mode === 'recuperar' ? (
+            <button
+              type="button"
+              onClick={() => changeMode('entrar')}
+              className="w-full text-center text-sm text-brand-500"
+            >
+              Voltar para o login
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={() => changeMode(mode === 'entrar' ? 'cadastrar' : 'entrar')}
+              className="w-full text-center text-sm text-brand-500"
+            >
+              {mode === 'entrar' ? 'Não tem conta? Cadastre-se' : 'Já tem conta? Entrar'}
+            </button>
+          )}
         </form>
       </div>
     </div>

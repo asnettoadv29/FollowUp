@@ -2,6 +2,7 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
 import { AppShell } from './components/layout/AppShell';
 import { Login } from './pages/Login';
+import { RedefinirSenha } from './pages/RedefinirSenha';
 import { Dashboard } from './pages/Dashboard';
 import { Compras } from './pages/Compras';
 import { Fotos } from './pages/Fotos';
@@ -9,7 +10,7 @@ import { Etapas } from './pages/Etapas';
 import { Config } from './pages/Config';
 
 function AppRoutes() {
-  const { session, loading } = useAuth();
+  const { session, loading, passwordRecovery } = useAuth();
 
   if (loading) {
     return (
@@ -17,6 +18,10 @@ function AppRoutes() {
         <span className="text-white">Carregando…</span>
       </div>
     );
+  }
+
+  if (passwordRecovery) {
+    return <RedefinirSenha />;
   }
 
   if (!session) {

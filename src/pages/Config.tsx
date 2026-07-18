@@ -8,12 +8,18 @@ import { useAuth } from '../contexts/AuthContext';
 
 export function Config() {
   const { orcamento, updateOrcamento } = useOrcamento();
-  const { user, signOut } = useAuth();
+  const { user, signOut, updatePassword } = useAuth();
   const [nomeObra, setNomeObra] = useState('');
   const [endereco, setEndereco] = useState('');
   const [valorTotal, setValorTotal] = useState('');
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
+
+  const [novaSenha, setNovaSenha] = useState('');
+  const [confirmarSenha, setConfirmarSenha] = useState('');
+  const [senhaError, setSenhaError] = useState<string | null>(null);
+  const [senhaSaving, setSenhaSaving] = useState(false);
+  const [senhaSalva, setSenhaSalva] = useState(false);
 
   useEffect(() => {
     if (orcamento) {
@@ -37,6 +43,27 @@ export function Config() {
       setTimeout(() => setSaved(false), 2000);
     } finally {
       setSaving(false);
+    }
+  };
+
+  const handleTrocarSenha = async (e: FormEvent) => {
+    e.preventDefault();
+    setSenhaError(null);
+    setSenhaSalva(false);
+    if (novaSenha !== confirmarSenha) {
+      setSenhaError('As senhas não coincidem.');
+      return;
+    }
+    setSenhaSaving(true);
+    const result = await updatePassword(novaSenha);
+    setSenhaSaving(false);
+    if (result.error) {
+      setSenhaError(result.error);
+    } else {
+      setSenhaSalva(true);
+      setNovaSenha('');
+      setConfirmarSenha('');
+      setTimeout(() => setSenhaSalva(false), 2500);
     }
   };
 
@@ -77,6 +104,40 @@ export function Config() {
           <Button variant="ghost" fullWidth onClick={signOut}>
             Sair da conta
           </Button>
+        </Card>
+
+        <Card>
+          <h2 className="mb-3 font-semibold text-brand-900">Trocar senha</h2>
+          <form onSubmit={handleTrocarSenha} className="space-y-4">
+            <FieldWrapper label="Nova senha" htmlFor="nova-senha-config" required>
+              <Input
+                id="nova-senha-config"
+                type="password"
+                autoComplete="new-password"
+                required
+                minLength={6}
+                value={novaSenha}
+                onChange={(e) => setNovaSenha(e.target.value)}
+                placeholder="••••••••"
+              />
+            </FieldWrapper>
+            <FieldWrapper label="Confirmar nova senha" htmlFor="confirmar-senha-config" required>
+              <Input
+                id="confirmar-senha-config"
+                type="password"
+                autoComplete="new-password"
+                required
+                minLength={6}
+                value={confirmarSenha}
+                onChange={(e) => setConfirmarSenha(e.target.value)}
+                placeholder="••••••••"
+              />
+            </FieldWrapper>
+            {senhaError && <p className="text-sm text-red-600">{senhaError}</p>}
+            <Button type="submit" variant="ghost" fullWidth disabled={senhaSaving}>
+              {senhaSaving ? 'Salvando…' : senhaSalva ? 'Senha alterada ✓' : 'Salvar nova senha'}
+            </Button>
+          </form>
         </Card>
 
         <p className="px-2 text-center text-xs text-brand-300">
